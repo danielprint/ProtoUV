@@ -51,8 +51,12 @@ export class SlicingStore {
 
 	public finalize = (saveAutomatically: boolean, isSave: boolean) => {
 		console.log('finalize');
-		bridge.ipcRenderer.send('sliced-finalize' + (isSave ? '-save': ''),
-			this.gcode, bridge.assetsPath() + config.pathToUVTools, AppStore.sceneStore.printer!.Export.Encoder,
+                const uvtoolsExecutablePath = bridge.path.isAbsolute(config.pathToUVTools)
+                        ? config.pathToUVTools
+                        : bridge.path.join(bridge.assetsPath(), config.pathToUVTools);
+
+                bridge.ipcRenderer.send('sliced-finalize' + (isSave ? '-save': ''),
+                        this.gcode, uvtoolsExecutablePath, AppStore.sceneStore.printer!.Export.Encoder,
       AppStore.sceneStore.printer!.Export.Extencion, AppStore.sceneStore.objects[0].name,
       config.pathToSave, saveAutomatically);
 	};
