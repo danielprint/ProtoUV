@@ -33,21 +33,22 @@ import { EnumHelpers } from '../../Shared/Helpers/Enum';
 import * as OrientationHelper from '../../Shared/Helpers/OrientationHelper';
 import { SubscribersKeyPressed, isKeyPressed } from '../../Shared/Libs/Keys';
 import {
-	SubscribersDoubleMouseClick,
-	SubscribersMouseDown,
-	SubscribersMouseMove,
-	SubscribersMouseUp,
-	SubscribersWindowResize
+        SubscribersDoubleMouseClick,
+        SubscribersMouseDown,
+        SubscribersMouseMove,
+        SubscribersMouseUp,
+        SubscribersWindowResize
 } from '../../Shared/Libs/Listerners';
 import {
-	AppEventEnum,
-	AppEventMoveObject,
-	AppEventSelectionChanged,
-	SupportsEnum,
-	TransformEnum
+        AppEventEnum,
+        AppEventMoveObject,
+        AppEventSelectionChanged,
+        SupportsEnum,
+        TransformEnum
 } from '../../Shared/Libs/Types';
 import { ToolsRightStore } from '../Components/ToolsRight/Store';
 import { clearSupportCreateBuffer } from '../Components/ToolsRight/Supports/Shared/SupportsGen';
+import { bridge } from '../../Shared/Globals';
 
 export class SceneInitializer extends SceneBase {
 	private temp: any = {};
@@ -710,13 +711,15 @@ export class SceneInitializer extends SceneBase {
 			});
 		});
 
-		if (result)
-		{
-			Log('File load ' + file.split('\\').pop());
-		}
-		else {
-			Log('Error file format ' + file.split('\\').pop());
-		}
+                const fileName = bridge.path.basename(file);
+
+                if (result)
+                {
+                        Log('File load ' + fileName);
+                }
+                else {
+                        Log('Error file format ' + fileName);
+                }
 	};
 	public handleOnZoom = (evt?: WheelEvent<HTMLDivElement>) => {
 		const zoom = 5;

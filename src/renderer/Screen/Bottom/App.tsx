@@ -11,9 +11,12 @@ export const APP_BOTTOM_HEIGHT = 24;
 export const APP_BOTTOM_HEIGHT_PX =  Sizes.twentyFour;
 
 export const LineBottomApp = observer(() => {
-	const app = AppStore.instance;
+        const app = AppStore.instance;
+        const projectFolderName = app.projectFolder
+                ? bridge.path.basename(app.projectFolder)
+                : '*folder name*';
 
-	return <FlexBoxColumn sx={{
+        return <FlexBoxColumn sx={{
 		position: 'absolute',
 		height: APP_BOTTOM_HEIGHT_PX,
 		bottom: 0,
@@ -63,15 +66,15 @@ export const LineBottomApp = observer(() => {
 			</Text>
 			<Text>
 				{'Project directory: '} {/*Директория первого файла*/}
-				<span style={{ fontWeight: 'bold', display: 'inline-flex' }}>
-					{app.projectFolder
-						? <Tooltip title="Double click to open" arrow>
-							<Box onDoubleClick={() => bridge.shell.openPath(app.projectFolder!)}>
-								{' '}{app.projectFolder?.split('\\').pop()}
-							</Box>
-						</Tooltip>
-						: '*folder name*'}
-				</span>
+                                <span style={{ fontWeight: 'bold', display: 'inline-flex' }}>
+                                        {app.projectFolder
+                                                ? <Tooltip title="Double click to open" arrow>
+                                                        <Box onDoubleClick={() => bridge.shell.openPath(app.projectFolder!)}>
+                                                                {' '}{projectFolderName}
+                                                        </Box>
+                                                </Tooltip>
+                                                : projectFolderName}
+                                </span>
 			</Text>
 			<Text>
 				<span style={{ fontWeight: 'bold' }}>{app.fileCount}</span>

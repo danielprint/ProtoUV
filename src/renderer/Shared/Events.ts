@@ -7,6 +7,7 @@ import { config } from './Config';
 import { SubscribersKeyPressed, isKeySequencePressed } from './Libs/Keys';
 import { AppEvent, AppEventAddObject, AppEventArguments, AppEventDeleteObject, AppEventEditSupports, AppEventEnum, AppEventMoveObject, TransformEnum } from './Libs/Types';
 import { AppStore } from '../AppStore';
+import { bridge } from './Globals';
 
 SubscribersKeyPressed.push(() => {
 	if (isKeySequencePressed([Key.Ctrl, Key.Z]))
@@ -156,12 +157,10 @@ const objectAdd = (message: AppEvent, isReversed?: true, isRestored?: true) => {
 	update();
 
 	runInAction(() => {
-  	if (args?.source && !app.projectFolder)
-  	{
-  		const path = (args.source as string).split('\\');
-  		path.pop();
-  		app.projectFolder = path.join('\\');
-  	}
+        if (args?.source && !app.projectFolder)
+        {
+                app.projectFolder = bridge.path.dirname(args.source as string);
+        }
 
   	app.fileCount = scene.objects.length;
 	});

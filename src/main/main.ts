@@ -10,6 +10,11 @@ import { resolveHtmlPath } from './util';
 
 const userData = electron.app.getPath('userData');
 
+const getTargetPaths = (extension: string) => ({
+        zip: path.join(userData, 'target.zip'),
+        output: path.join(userData, `target.${extension}`)
+});
+
 let mainWindow: BrowserWindow | null = null;
 let mainWindowIsFocused: boolean | undefined;
 
@@ -162,31 +167,31 @@ const createWindow = async () => {
 	ipcMain.on('sliced-layer-save', (_, screenshot: string, path: string) => {
 		zip.addFile(path, Buffer.from(atob(screenshot), 'ascii'));
 	});
-	ipcMain.on('sliced-finalize', (_,
-		gcode: string, pathToUVTools: string,
-		encoder: string, extencion: string
-	) => {
-		console.log(1);
-		setTimeout(() => {
-			try {
-				console.log(2);
-				zip.addFile('run.gcode', gcode, 'utf8');
+        ipcMain.on('sliced-finalize', (_,
+                gcode: string, pathToUVTools: string,
+                encoder: string, extencion: string
+        ) => {
+                console.log(1);
+                setTimeout(() => {
+                        try {
+                                console.log(2);
+                                zip.addFile('run.gcode', gcode, 'utf8');
 
-				if (fs.existsSync(userData + '/target.zip'))
-				{
-					fs.rmSync(userData + '/target.zip');
-				}
-				if (fs.existsSync(userData + '\\target.' + extencion))
-				{
-					fs.rmSync(userData + '\\target.' + extencion);
-				}
+                                const { zip: targetZipPath, output: targetOutputPath } = getTargetPaths(extencion);
 
-				console.log(3);
-				zip.writeZip(userData + '/target.zip');
+                                if (fs.existsSync(targetZipPath)) {
+                                        fs.rmSync(targetZipPath);
+                                }
+                                if (fs.existsSync(targetOutputPath)) {
+                                        fs.rmSync(targetOutputPath);
+                                }
 
-				const child = child_process.execFile;
-				const executablePath = pathToUVTools;
-				const parameters = ['convert', userData + '\\target.zip', encoder, userData + '\\target.' + extencion];
+                                console.log(3);
+                                zip.writeZip(targetZipPath);
+
+                                const child = child_process.execFile;
+                                const executablePath = pathToUVTools;
+                                const parameters = ['convert', targetZipPath, encoder, targetOutputPath];
 
 				console.log(4);
 				const _process = child(executablePath, parameters);
@@ -217,31 +222,33 @@ const createWindow = async () => {
 		console.log(7);
 	});
 	ipcMain.on('sliced-finalize-save', (_, __: string, ___: string,
-		encoder: string, extencion: string, fileNameToSave: string, filePath: string,
-		saveAutomatically: boolean
-	) => {
-		try {
-			const options = {
-				title: 'Save file',
-				defaultPath: filePath + '\\' + fileNameToSave + '.' + extencion,
-				buttonLabel: 'Save',
-				filters: [
-					{ name: encoder, extensions: [extencion] }
-				]
-			};
+                encoder: string, extencion: string, fileNameToSave: string, filePath: string,
+                saveAutomatically: boolean
+        ) => {
+                try {
+                        const options = {
+                                title: 'Save file',
+                                defaultPath: path.join(filePath, `${fileNameToSave}.${extencion}`),
+                                buttonLabel: 'Save',
+                                filters: [
+                                        { name: encoder, extensions: [extencion] }
+                                ]
+                        };
 
-			const save = ({ filePath }: any) => {
-				try {
-					if (filePath) {
-						if (fs.existsSync(filePath)) {
-							fs.rmSync(filePath, { force: true });
-						}
-						fs.copyFileSync(userData + '\\target.' + extencion, filePath);
-						mainWindow?.webContents.send('sliced-finalize-result-save', null, 'done, file successfully written', path.dirname(filePath));
-					} else {
-						mainWindow?.webContents.send('sliced-finalize-result-save', 'file to save not selected');
-					}
-				} catch (e) {
+                        const { output: targetOutputPath } = getTargetPaths(extencion);
+
+                        const save = ({ filePath }: any) => {
+                                try {
+                                        if (filePath) {
+                                                if (fs.existsSync(filePath)) {
+                                                        fs.rmSync(filePath, { force: true });
+                                                }
+                                                fs.copyFileSync(targetOutputPath, filePath);
+                                                mainWindow?.webContents.send('sliced-finalize-result-save', null, 'done, file successfully written', path.dirname(filePath));
+                                        } else {
+                                                mainWindow?.webContents.send('sliced-finalize-result-save', 'file to save not selected');
+                                        }
+                                } catch (e) {
 					mainWindow?.webContents.send('sliced-finalize-result-save', 'save error: ' + e);
 				}
 			};

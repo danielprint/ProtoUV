@@ -87,13 +87,18 @@ M18;`,
 	}
 
 	static DEFAULT_CONFIG_NAME = 'Default Printer';
-	static CHANGED_DIR = '\\ChangedConfigsV';
-	static CONFIG_DIR = bridge.assetsPath() + '/defaultconfigs/';
+        static CHANGED_DIR = 'ChangedConfigsV';
+        static CONFIG_DIR = bridge.path.join(bridge.assetsPath(), 'defaultconfigs');
 
 	static LoadDefaultConfigFromFile = function () {
 		try {
-			return new Printer(bridge.path.basename(Printer.DEFAULT_CONFIG_NAME),
-				JSON.parse(bridge.fs.readFileSync(Printer.CONFIG_DIR +Printer.DEFAULT_CONFIG_NAME+'.json', 'utf8')));
+                        const defaultConfigPath = bridge.path.join(
+                                Printer.CONFIG_DIR,
+                                `${Printer.DEFAULT_CONFIG_NAME}.json`
+                        );
+
+                        return new Printer(bridge.path.basename(Printer.DEFAULT_CONFIG_NAME),
+                                JSON.parse(bridge.fs.readFileSync(defaultConfigPath, 'utf8')));
 		}
 		catch (e) {
 			Log('Error read config: ' + e);
@@ -103,17 +108,19 @@ M18;`,
 	};
 	static SaveToFile = function (config: Printer) {
 		try {
-			const dir = bridge.userData() + Printer.CHANGED_DIR + _default.versionPrinterConfigs;
-			if (!bridge.fs.existsSync(dir)) {
-				bridge.fs.mkdirSync(dir);
-			}
+                        const dir = bridge.path.join(bridge.userData(), Printer.CHANGED_DIR, _default.versionPrinterConfigs.toString());
+                        if (!bridge.fs.existsSync(dir)) {
+                                bridge.fs.mkdirSync(dir, { recursive: true });
+                        }
 
-			bridge.fs.writeFileSync(bridge.userData() + Printer.CHANGED_DIR +
-        _default.versionPrinterConfigs + '\\' + config.Name + (config.Name.includes('Manually') ? '' : ' Manually') + '.json',
-			JSON.stringify(config),{ encoding:'utf8',flag:'w' });
-			return true;
-		}
-		catch (e) {
+                        const fileName = `${config.Name}${config.Name.includes('Manually') ? '' : ' Manually'}.json`;
+                        const filePath = bridge.path.join(dir, fileName);
+
+                        bridge.fs.writeFileSync(filePath,
+                                JSON.stringify(config),{ encoding:'utf8',flag:'w' });
+                        return true;
+                }
+                catch (e) {
 			Log('Error save config to file: ' + e);
 			return false;
 		}
@@ -124,13 +131,20 @@ M18;`,
 			let config: PrinterConfig;
 
 			try {
-				config = JSON.parse(bridge.fs.readFileSync(bridge.userData() + Printer.CHANGED_DIR
-          + _default.versionPrinterConfigs + '\\' + modelName + '.json', 'utf8'));
-			} catch (e) {
-				config  = JSON.parse(bridge.fs.readFileSync(Printer.CONFIG_DIR + modelName + '.json', 'utf8'));
-			}
+                                const userConfigPath = bridge.path.join(
+                                        bridge.userData(),
+                                        Printer.CHANGED_DIR,
+                                        _default.versionPrinterConfigs.toString(),
+                                        `${modelName}.json`
+                                );
 
-			const obj = new Printer(bridge.path.basename(modelName), config);
+                                config = JSON.parse(bridge.fs.readFileSync(userConfigPath, 'utf8'));
+                        } catch (e) {
+                                const defaultConfigPath = bridge.path.join(Printer.CONFIG_DIR, `${modelName}.json`);
+                                config  = JSON.parse(bridge.fs.readFileSync(defaultConfigPath, 'utf8'));
+                        }
+
+                        const obj = new Printer(bridge.path.basename(modelName), config);
 
 			Log('Printer \'' + modelName + '\' loaded.');
 
@@ -165,18 +179,19 @@ M18;`,
 		let _changed;
 
 		try {
-			_changed = filesNormalize(bridge.fs.readdirSync(bridge.userData() + Printer.CHANGED_DIR + _default.versionPrinterConfigs));
-		} catch (e) {
-			Log('Error read config files: ' + e);
-		}
+                        const changedDir = bridge.path.join(bridge.userData(), Printer.CHANGED_DIR, _default.versionPrinterConfigs.toString());
+                        _changed = filesNormalize(bridge.fs.readdirSync(changedDir));
+                } catch (e) {
+                        Log('Error read config files: ' + e);
+                }
 
-		let _default2;
+                let _default2;
 
-		try {
-			_default2 = filesNormalize(bridge.fs.readdirSync(Printer.CONFIG_DIR));
-		} catch (e) {
-			Log('Error read config files: ' + e);
-		}
+                try {
+                        _default2 = filesNormalize(bridge.fs.readdirSync(Printer.CONFIG_DIR));
+                } catch (e) {
+                        Log('Error read config files: ' + e);
+                }
 
 		return {
 			default: _default2 ?? [],

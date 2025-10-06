@@ -1,14 +1,15 @@
 import {
-	makeObservable,
-	observable,
-	runInAction,
+        makeObservable,
+        observable,
+        runInAction,
 } from 'mobx';
+import path from 'path';
 import { toUnits } from 'renderer/Shared/Globals';
 import {
-	AppEventDeleteObject,
-	AppEventEnum,
-	AppEventMoveObject,
-	TransformEnum,
+        AppEventDeleteObject,
+        AppEventEnum,
+        AppEventMoveObject,
+        TransformEnum,
 } from 'renderer/Shared/Libs/Types';
 import {
 	AlwaysStencilFunc,
@@ -72,8 +73,8 @@ export class SceneObject {
 
 		if (geometryOrMesh.type === 'BufferGeometry')
 		{
-			const geometry = (geometryOrMesh as BufferGeometry).deleteAttribute('color');
-			this.name = (filePath.split('\\').pop()?.split('.').shift() ?? 'undefined');
+                        const geometry = (geometryOrMesh as BufferGeometry).deleteAttribute('color');
+                        this.name = path.parse(filePath).name || 'undefined';
 			this.geometry = geometry;
 			this.geometry.scale(0.1, 0.1, 0.1);
 			this.mesh = new Mesh(geometry.clone(), this.sceneStore.materialForObjects.select);

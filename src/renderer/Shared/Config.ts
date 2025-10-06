@@ -1,6 +1,15 @@
 import { observable } from 'mobx';
 import { Restore } from './Libs/Restore';
 
+const defaultHomeDirectory =
+        process.env[process.platform === 'win32' ? 'USERPROFILE' : 'HOME'] ?? '/';
+const defaultSavePath = process.platform === 'win32' ? 'C\\\\' : defaultHomeDirectory;
+const defaultUVToolsPath = process.platform === 'win32'
+        ? 'C\\\\Program Files\\\\UVtools\\\\UVtoolsCmd.exe'
+        : process.platform === 'darwin'
+                ? '/Applications/UVtools.app/Contents/MacOS/UVtoolsCmd'
+                : 'UVtoolsCmd';
+
 export const _default = {
 	version: 50,
 	versionPrinterConfigs: 0,
@@ -60,8 +69,8 @@ export const _default = {
 		},
 		workerCount: 30,
 		printerName: '',
-		pathToUVTools: '/uvtools/UVtoolsCmd.exe',
-		pathToSave: 'C:\\',
+		pathToUVTools: defaultUVToolsPath,
+		pathToSave: defaultSavePath,
 		saveAutomatically: false
 	}
 };
